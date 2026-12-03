@@ -205,6 +205,13 @@ export const DEFAULT_SITE_DRIVERS: Readonly<SiteDrivers> = {
     // The legacy card shows "问题分析中" while the model works, then swaps in
     // the reply; accepts both the bare status and its timed variants.
     pending: '问题分析中|正在分析|分析中|思考中|正在思考|生成中|正在生成|等待中|正在回复|\\d+\\s*(?:s|秒)',
+    // On the 2026-11 workbench the card no longer carries a completion hook.
+    // A live turn (2026-12-02) showed the page keeps a "努力工作中"/"正在思考中"
+    // label up while the answer slot holds intermediate status cards (an ack,
+    // "已加载 weather", "查询天气服务"), each of which can stay unchanged long
+    // enough to look stable. Gate completion on the site's own busy label:
+    // while it is visible, the answer slot is not the finished reply.
+    working: '努力工作中|正在思考中|思考中|工作中',
     signedOutPath: SIGNED_OUT_PATH,
     submitKey: 'Enter',
     // The composer accepts inserted text but drops a synthetic Enter; the
@@ -329,6 +336,7 @@ export function validateSiteDriver(providerId: string, driver: SiteDriverConfig)
   }
   if (driver.signedOutPath !== undefined) validatePathPattern(providerId, driver.signedOutPath)
   if (driver.pending !== undefined) validatePendingPattern(providerId, driver.pending)
+  if (driver.working !== undefined) validatePendingPattern(providerId, driver.working)
 }
 
 /**

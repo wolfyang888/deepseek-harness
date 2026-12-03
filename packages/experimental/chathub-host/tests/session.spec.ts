@@ -377,6 +377,39 @@ it('waits while the answer reads unchanged but the page shows pending', async ()
   await expect(chat.send(payload())).resolves.toMatchObject({ content: '<p>real answer</p>' })
 })
 
+it('keeps polling while the site shows its own busy indicator', async () => {
+  // Qianwen's workbench card holds intermediate status cards ("收到，我将为你
+  // 查询…", "已加载 weather") that stay unchanged for several polls while the
+  // page still shows "努力工作中". Without a `working` gate the first status
+  // card looks stable and ends the turn; with it, only the real reply settles.
+  // Verified against live turns on 2026-12-02.
+  const driver: SiteDriverConfig = { ...DRIVER, working: '努力工作中|正在思考中' }
+  const page = new ScriptedPage()
+  page.answers = [
+    '<div>收到，我将为你查询明天的日期和天气信息。</div>',
+    '<div>收到，我将为你查询明天的日期和天气信息。</div>',
+    '<div>收到，我将为你查询明天的日期和天气信息。</div>',
+    '<div>已加载 weather</div>',
+    '<div>已加载 weather</div>',
+    '<p>明天是星期三，晴，18 到 25 度。</p>',
+    '<p>明天是星期三，晴，18 到 25 度。</p>',
+    '<p>明天是星期三，晴，18 到 25 度。</p>',
+  ]
+  // The busy label is up only while a status card occupies the answer slot;
+  // it clears when the real reply is ready.
+  page.bodyMarkup = async () => {
+    const index = Math.min(Math.max(page.reads - 1, 0), page.answers.length - 1)
+    const answer = page.answers[index] ?? ''
+    return answer.includes('收到') || answer.includes('已加载')
+      ? '<div>努力工作中 用时3秒</div>'
+      : ''
+  }
+  const { session: chat } = session(page, new FakeGate(), driver)
+  await expect(chat.send(payload())).resolves.toMatchObject({
+    content: '<p>明天是星期三，晴，18 到 25 度。</p>',
+  })
+})
+
 it('accepts an answer that only mentions the placeholder phrase', async () => {
   const driver: SiteDriverConfig = { ...DRIVER, pending: '思考中' }
   const { session: chat, page } = session(new ScriptedPage(), new FakeGate(), driver)

@@ -71,6 +71,17 @@ export interface SiteDriverConfig {
    */
   pending?: string
   /**
+   * Pattern for the site's own busy indicator, matched against the whole page.
+   *
+   * Some sites keep a visible "working" label up while the reply is being
+   * prepared, and fill the answer slot with intermediate status cards in the
+   * meantime. Those cards can stay unchanged long enough to look stable; a
+   * turn must not finish while the site still says it is working. While the
+   * pattern matches, the host keeps polling and renews the idle deadline
+   * instead of accepting the answer slot.
+   */
+  working?: string
+  /**
    * Optional control whose click reveals the site's collapsed work steps.
    *
    * A deep-thinking site hides its chain of thought behind a toggle. Reading

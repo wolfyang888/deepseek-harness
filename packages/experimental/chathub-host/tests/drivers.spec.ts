@@ -141,6 +141,20 @@ it('also reads the qianwen card the 2026-11 workbench renders', () => {
   expect(answer.indexOf('.chat-answers-card-wrap')).toBeLessThan(answer.indexOf('.answer-common-card'))
 })
 
+it("gates qianwen completion on the site's own busy indicator", () => {
+  // Verified against real turns on 2026-12-02: while the workbench shows
+  // "努力工作中"/"正在思考中" its answer slot holds intermediate status cards
+  // ("收到，我将为你查询…", "已加载 weather", "已搜索到 21个结果"), each of
+  // which can look stable for several polls. The busy label is the reliable
+  // "still working" signal; it disappears when the real reply is ready.
+  const working = DEFAULT_SITE_DRIVERS['qianwen-web']?.working
+  expect(working).toBeDefined()
+  const pattern = new RegExp(working!, 'i')
+  expect(pattern.test('努力工作中 用时3秒')).toBe(true)
+  expect(pattern.test('正在思考中')).toBe(true)
+  expect(pattern.test('告诉我如何调整？')).toBe(false)
+})
+
 it('opens the qianwen work steps before reading them as reasoning', () => {
   // Verified against a live workbench turn (2026-11-23): the process section
   // renders only a divider while `data-collapsed="true"`, so the driver names

@@ -383,12 +383,24 @@ export class PlaywrightChatSession implements WebChatTransportSession {
         await this.page.answerHtml(this.driver.answer, this.driver.answerBody),
         prompt,
       )
+      const body = answerTextOf(await this.page.bodyMarkup())
+      // Some sites keep a busy label visible while they fill the answer slot
+      // with intermediate status cards. Those cards can sit unchanged for
+      // several polls, so stability alone would end the turn on one of them.
+      // While the site says it is still working, keep polling and renew the
+      // idle deadline instead of accepting the answer slot.
+      if (this.driver.working !== undefined
+        && new RegExp(this.driver.working, 'i').test(body)) {
+        if (Date.now() < hardDeadline) deadline = Date.now() + this.config.turnTimeoutMs
+        stable = 0
+        lastText = current
+        continue
+      }
       // Unchanged means the site has not started this turn's answer yet.
       // The answer selector keeps a thinking card out, so while a site works
       // its last answer reads unchanged; a changing page body (or the site's
       // status phrase) then proves it is busy, not stuck.
       if (current === baseline) {
-        const body = answerTextOf(await this.page.bodyMarkup())
         // An empty body reads as pending only because the remainder is empty;
         // require a non-empty body so a page that returned nothing does not
         // reset the deadline forever.

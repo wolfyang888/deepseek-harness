@@ -163,6 +163,8 @@ export class WebChatTransportService extends TypertRemoteService {
       loginWall: z.string().min(1),
       loginCookie: z.string().min(1),
       signedOutPath: z.string().min(1),
+      pending: z.string().min(1),
+      working: z.string().min(1),
       submitKey: z.string().min(1),
       stablePolls: z.natural().min(1),
       pollMs: z.natural().min(1),

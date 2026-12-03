@@ -1027,7 +1027,7 @@ export type Wire = 'openai' | 'anthropic'
 ## `@deepseek-ai/dsh-experimental-chathub-host`
 
 - `inject`: `typert` · `storageDomain`
-- `source`: [`packages/experimental/chathub-host/src/types.ts:222`](../packages/experimental/chathub-host/src/types.ts)
+- `source`: [`packages/experimental/chathub-host/src/types.ts:233`](../packages/experimental/chathub-host/src/types.ts)
 
 ```ts config-catalog
 /** Service configuration after schema defaults have been applied. */
@@ -1143,6 +1143,17 @@ export interface SiteDriverConfig {
    * mentions the phrase still counts as an answer.
    */
   pending?: string
+  /**
+   * Pattern for the site's own busy indicator, matched against the whole page.
+   *
+   * Some sites keep a visible "working" label up while the reply is being
+   * prepared, and fill the answer slot with intermediate status cards in the
+   * meantime. Those cards can stay unchanged long enough to look stable; a
+   * turn must not finish while the site still says it is working. While the
+   * pattern matches, the host keeps polling and renews the idle deadline
+   * instead of accepting the answer slot.
+   */
+  working?: string
   /**
    * Optional control whose click reveals the site's collapsed work steps.
    *
